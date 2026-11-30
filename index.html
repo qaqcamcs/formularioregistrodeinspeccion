@@ -400,6 +400,29 @@ input[type="date"],input[type="time"]{color-scheme:dark}
 .loginCard p{color:var(--mut);margin:0 0 16px;font-size:.9rem}
 .loginErr{display:none;color:var(--bad);font-size:.88rem;margin:4px 0 10px}
 #inspectorBox{min-height:48px;padding:10px 12px;background:#08203f;border:1px solid var(--line);border-radius:10px;display:flex;align-items:center;color:var(--txt)}
+/* ===== Cuentas: página de ingreso, usuarios y permisos ===== */
+.loginOverlay{background:#071530;overflow-y:auto}
+.loginPage{width:100%;max-width:400px;display:flex;flex-direction:column;align-items:center;gap:18px;margin:auto}
+.loginLogo{max-width:230px;width:70%;height:auto}
+.loginCard .field{margin-bottom:12px}
+.loginCard .btn{margin-top:6px}
+.loginHelp{margin:14px 0 0!important;font-size:.82rem!important;text-align:center}
+.passWrap{position:relative}.passWrap input{padding-right:50px}
+.passEye{position:absolute;right:4px;top:50%;transform:translateY(-50%);background:none;border:0;color:var(--mut);font-size:1.1rem;cursor:pointer;min-width:42px;min-height:42px}
+#pwdOverlay{z-index:44}#pwdModal{z-index:45}
+.usrRow{border:1px solid var(--line);background:#0a2244;border-radius:12px;padding:12px;margin-top:10px}
+.usrRow .top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.usrRow .nm{font-weight:700}.usrRow .un{color:var(--mut);font-size:.85rem}
+.uchip{display:inline-block;padding:1px 9px;border-radius:999px;font-size:.72rem;font-weight:700;margin:3px 4px 0 0;border:1px solid var(--line);color:var(--mut)}
+.uchip.adm{border-color:var(--pri);color:#ffb27a}.uchip.off{border-color:var(--bad);color:#ff8a8a}.uchip.ok{border-color:var(--ok);color:#7fe0a6}
+.permGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px 16px;margin:10px 0}
+.permGrid label,.chkRow{display:flex;gap:8px;align-items:flex-start;font-size:.9rem;cursor:pointer}
+.permGrid input,.chkRow input{width:auto;min-height:0;margin-top:3px;flex:none}
+.permGrid.off{opacity:.45;pointer-events:none}
+.usrEdit{margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
+.usrEdit .field{margin-top:10px}
+.presetRow{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.btnDanger{border-color:var(--bad)!important;color:#ff8a8a!important}
 /* ===== Versión web (pantallas anchas): aprovechar todo el ancho. En celulares no cambia nada ===== */
 @media(min-width:1024px){
   :root{--gut:max(clamp(24px,3.5vw,72px),calc((100vw - 2400px)/2))}
@@ -464,13 +487,17 @@ input[type="date"],input[type="time"]{color-scheme:dark}
 </head>
 <body>
 <div class="loginOverlay" id="loginOverlay">
-  <div class="loginCard">
-    <h2>Iniciar sesión</h2>
-    <p>Ingresa con tu usuario y clave de inspector.</p>
-    <div class="field"><label for="loginUser">Usuario</label><input id="loginUser" autocomplete="username" autocapitalize="off"></div>
-    <div class="field"><label for="loginPass">Contraseña</label><input id="loginPass" type="password" autocomplete="current-password"></div>
-    <div class="loginErr" id="loginErr"></div>
-    <button type="button" class="btn save" id="loginBtn" style="width:100%">Ingresar</button>
+  <div class="loginPage">
+    <img class="loginLogo" src="icons/amcs-logo.png" alt="AMCS Soluciones en Acero">
+    <div class="loginCard">
+      <h2>Iniciar sesión</h2>
+      <p>Ingresa con tu usuario y contraseña.</p>
+      <div class="field"><label for="loginUser">Usuario</label><input id="loginUser" autocomplete="username" autocapitalize="off" spellcheck="false"></div>
+      <div class="field"><label for="loginPass">Contraseña</label><div class="passWrap"><input id="loginPass" type="password" autocomplete="current-password"><button type="button" class="passEye" id="loginEye" aria-label="Mostrar u ocultar contraseña">👁</button></div></div>
+      <div class="loginErr" id="loginErr"></div>
+      <button type="button" class="btn save" id="loginBtn" style="width:100%">Ingresar</button>
+      <p class="loginHelp">¿Olvidaste tu contraseña o necesitas una cuenta? Pídesela al Administrador.</p>
+    </div>
   </div>
 </div>
 <header><button type="button" id="menuBtn" class="menuBtn" aria-label="Abrir menú">☰</button><img class="logo" src="icons/amcs-logo.png" alt="AMCS Soluciones en Acero"><h1 style="position:absolute;left:-9999px">Registro de inspección QA/QC</h1><p>Los datos se agregan al final de la hoja de revisiones.</p><div class="hrow"><div class="net" id="net"><span class="dot"></span><span id="netTxt">En línea</span></div></div></header>
@@ -480,7 +507,8 @@ input[type="date"],input[type="time"]{color-scheme:dark}
   <div class="cfgHead"><h2>Menú</h2><button type="button" id="menuClose" aria-label="Cerrar">✕</button></div>
   <div class="net" id="whoami" hidden style="margin-bottom:14px"><span class="dot" style="background:var(--pri)"></span><span id="whoamiTxt"></span></div>
   <button type="button" class="menuItem" id="installBtn" hidden>Instalar app</button>
-  <button type="button" class="menuItem" id="keyBtn">Clave de acceso</button>
+  <button type="button" class="menuItem" id="accountBtn" hidden>Mi cuenta (cambiar contraseña)</button>
+  <button type="button" class="menuItem" id="usersBtn" style="display:none">Administrar usuarios</button>
   <button type="button" class="menuItem" id="cfgBtn">Opciones</button>
   <button type="button" class="menuItem" id="logoutBtn" hidden>Cerrar sesión</button>
 </aside>
@@ -510,7 +538,6 @@ input[type="date"],input[type="time"]{color-scheme:dark}
 </div>
 <main>
 <section class="card pend" id="pend" hidden><div class="head"><h2 id="pendT"></h2><button type="button" id="syncNow">Sincronizar ahora</button></div><div id="pendL"></div></section>
-<section class="card" id="keyCard" hidden><h2>Clave de acceso</h2><div class="add"><input id="keyIn" type="password" autocomplete="off" placeholder="Escribe la clave"><button type="button" id="keySave">Guardar</button></div><div class="count">Se guarda solo en este dispositivo.</div></section>
 <aside class="card" id="cfgCard" hidden>
   <div class="cfgHead"><h2>Opciones</h2><button type="button" id="cfgClose" aria-label="Cerrar">✕</button></div>
   <div class="add" id="cfgTabs">
@@ -534,7 +561,6 @@ input[type="date"],input[type="time"]{color-scheme:dark}
     <div class="add"><button type="button" id="condAddRule">+ Nueva regla</button></div>
   </div>
   <div class="add"><button type="button" id="cfgReset">Restaurar todo a valores originales</button></div>
-  <div class="field" style="margin-top:14px"><label for="adminKey">Clave de administrador</label><input type="password" id="adminKey" autocomplete="off" placeholder="Necesaria para guardar"></div>
   <div class="add"><button type="button" id="cfgCancel">Cancelar</button><button type="button" id="cfgSave">Guardar cambios</button></div>
 </aside>
 <div id="releaseOverlay" hidden></div>
@@ -555,6 +581,16 @@ input[type="date"],input[type="time"]{color-scheme:dark}
   <div class="add" style="margin-top:12px"><button type="button" id="rechToggle"></button></div>
 </div>
 <div class="anaTip" id="anaTip" hidden></div>
+<div id="pwdOverlay" class="bigOverlay" hidden></div>
+<div class="card bigModal" id="pwdModal" hidden>
+  <div class="cfgHead"><h2 id="pwdTitulo">Mi cuenta</h2></div>
+  <div class="count" id="pwdSub"></div>
+  <div class="field"><label for="pwdActual">Contraseña actual</label><input id="pwdActual" type="password" autocomplete="current-password"></div>
+  <div class="field"><label for="pwdNueva">Nueva contraseña (mínimo 6 caracteres)</label><input id="pwdNueva" type="password" autocomplete="new-password"></div>
+  <div class="field"><label for="pwdRep">Repite la nueva contraseña</label><input id="pwdRep" type="password" autocomplete="new-password"></div>
+  <div class="loginErr" id="pwdErr"></div>
+  <div class="add" style="margin-top:12px"><button type="button" id="pwdCancel">Cancelar</button><button type="button" id="pwdOk">Cambiar contraseña</button></div>
+</div>
 <div id="dupOverlay" class="bigOverlay" hidden></div>
 <div class="card bigModal" id="dupModal" hidden>
   <div class="cfgHead"><h2>⚠️ Este elemento ya está registrado</h2></div>
@@ -572,6 +608,33 @@ input[type="date"],input[type="time"]{color-scheme:dark}
   <div class="add" style="margin-top:14px"><button type="button" id="updMas">Más tarde</button><button type="button" id="updAhora">Actualizar ahora</button></div>
 </div>
 <div id="bigCheck"><div class="circle">✓</div></div>
+<section id="usersScreen" hidden>
+  <section class="card">
+    <div class="cardHead"><h2>👥 Administrar usuarios</h2><span class="count" id="usrCount" style="margin:0"></span></div>
+    <div class="count">Crea cuentas con su propia contraseña y elige qué puede hacer cada una. Máximo <b>100</b> usuarios (sin contar al Administrador).</div>
+    <div class="add" style="margin-top:12px"><button type="button" id="usrNew">+ Crear usuario</button><input id="usrSearch" placeholder="Buscar por nombre o usuario…" autocomplete="off" style="flex:1;min-width:160px"></div>
+  </section>
+  <section class="card" id="usrFormCard" hidden>
+    <h2>Nuevo usuario</h2>
+    <div class="grid" style="margin-top:8px">
+      <div class="field"><label class="req" for="usrNombre">Nombre completo</label><input id="usrNombre" autocomplete="off" placeholder="Ej: Pedro Pérez"><span class="msg">Escribe el nombre completo.</span></div>
+      <div class="field"><label class="req" for="usrUser">Usuario (para ingresar)</label><input id="usrUser" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ej: pperez"><span class="msg">3 a 30 caracteres: minúsculas, números, punto o guion.</span></div>
+      <div class="field"><label class="req" for="usrClave">Contraseña</label><input id="usrClave" autocomplete="new-password" placeholder="Mínimo 6 caracteres"><span class="msg">Mínimo 6 caracteres.</span></div>
+      <div class="field"><label for="usrPerfil">Perfil de permisos</label><select id="usrPerfil"><option value="inspector">Inspector (registra y consulta)</option><option value="supervisor">Supervisor (todo, incluye editar listas)</option><option value="consulta">Solo consulta (portada y búsquedas)</option><option value="ninguno">Sin permisos (los elijo abajo)</option></select></div>
+    </div>
+    <label class="chkRow" style="margin-top:12px"><input type="checkbox" id="usrAdmin"> <span><b>Administrador</b>: todos los permisos y puede administrar usuarios</span></label>
+    <div class="count" style="margin-top:12px">Permisos de esta cuenta:</div>
+    <div class="permGrid" id="usrNewPerms"></div>
+    <label class="chkRow"><input type="checkbox" id="usrDeb"> <span>Pedir que cambie su contraseña la primera vez que ingrese</span></label>
+    <div class="loginErr" id="usrErr"></div>
+    <div class="add" style="margin-top:14px"><button type="button" id="usrCancel">Cancelar</button><button type="button" id="usrCreate">Crear usuario</button></div>
+  </section>
+  <section class="card"><h2>Usuarios</h2><div id="usrList"></div></section>
+</section>
+<section class="card" id="noPermCard" hidden>
+  <h2>Sin permisos asignados</h2>
+  <div class="count">Tu cuenta todavía no tiene permisos para usar las secciones de la app. Pídele al Administrador que te los asigne y vuelve a abrir la app.</div>
+</section>
 <section id="homeScreen">
   <section class="card">
     <div class="cardHead"><h2>Resumen</h2><button type="button" class="mini" id="homeRefresh">🔄 Actualizar</button></div>
@@ -670,12 +733,11 @@ input[type="date"],input[type="time"]{color-scheme:dark}
 </form>
 
 <section id="segScreen" hidden>
-  <section class="card">
+  <section class="card" id="segStopCard">
     <h2>Marcas detenidas</h2>
     <div class="count">Una marca en esta lista no se puede registrar en el formulario hasta que la quites de aquí.</div>
     <div class="chips" id="segStopChips" style="margin-top:10px"></div>
     <div class="add"><input id="segStopNew" placeholder="Código de marca" autocomplete="off"><button type="button" id="segStopAdd">Agregar</button></div>
-    <div class="field" style="margin-top:14px"><label for="segAdminKey">Clave de administrador</label><input type="password" id="segAdminKey" autocomplete="off" placeholder="Necesaria para guardar"></div>
     <div class="add"><button type="button" id="segStopSave">Guardar cambios</button></div>
   </section>
   <section class="card">
@@ -1263,17 +1325,20 @@ function updateNav(name){
   if(typeof updateTabsFade==='function') updateTabsFade();
 }
 function initNavGroups(){
-  $('#grpRegistrar').onclick=()=>switchForm(NAV_LAST.registrar);
-  $('#grpConsultar').onclick=()=>switchForm(NAV_LAST.consultar);
-  $('#grpHerramientas').onclick=()=>switchForm(NAV_LAST.herramientas);
+  $('#grpRegistrar').onclick=()=>{const n=primeraDelGrupo('registrar'); if(n)switchForm(n);};
+  $('#grpConsultar').onclick=()=>{const n=primeraDelGrupo('consultar'); if(n)switchForm(n);};
+  $('#grpHerramientas').onclick=()=>{const n=primeraDelGrupo('herramientas'); if(n)switchForm(n);};
 }
 function switchForm(name){
+  name=pantallaPermitida(name);
   ACTIVE_FORM=name; updateNav(name);
+  $('#usersScreen').hidden=name!=='usuarios'; $('#noPermCard').hidden=name!=='noperm';
   $('#homeScreen').hidden = name!=='home'; $('#f').hidden = name!=='insp'; $('#fVigas').hidden = name!=='vigas'; $('#recepcionScreen').hidden = name!=='recepcion'; $('#segScreen').hidden = name!=='seg'; $('#personasScreen').hidden = name!=='personas'; $('#calcScreen').hidden = name!=='calc'; $('#buscarScreen').hidden = name!=='buscar'; $('#informesScreen').hidden = name!=='informes';
   $('#tabFormHome').classList.toggle('on',name==='home'); $('#tabFormInsp').classList.toggle('on',name==='insp'); $('#tabFormVigas').classList.toggle('on',name==='vigas'); $('#tabFormRecepcion').classList.toggle('on',name==='recepcion'); $('#tabFormSeg').classList.toggle('on',name==='seg'); $('#tabFormPersonas').classList.toggle('on',name==='personas'); $('#tabFormCalc').classList.toggle('on',name==='calc'); $('#tabFormBuscar').classList.toggle('on',name==='buscar'); $('#tabFormInformes').classList.toggle('on',name==='informes');
-  $('.bar').style.display = (name==='seg'||name==='home'||name==='calc'||name==='personas'||name==='buscar'||name==='informes'||name==='recepcion') ? 'none' : '';
+  $('.bar').style.display = (name==='seg'||name==='home'||name==='calc'||name==='personas'||name==='buscar'||name==='informes'||name==='recepcion'||name==='usuarios'||name==='noperm') ? 'none' : '';
   if(name==='seg') loadSeguimiento();
   if(name==='home') loadHome();
+  if(name==='usuarios') loadUsuarios();
   if(name==='personas') loadPersonas();
   if(name==='buscar') loadBusqueda();
   if(name==='recepcion') cargarProveedores();
@@ -1293,7 +1358,7 @@ function renderPend(){
   const n=Q.length,on=navigator.onLine,net=$('#net');
   net.className='net'+(!on?' off':n?' pen':'');
   $('#netTxt').textContent=!on?'Sin conexión'+(n?' · '+n+' pendiente(s)':''):syncing?'Sincronizando…':n?n+' pendiente(s) por sincronizar':'En línea · todo sincronizado';
-  if(authFail)$('#netTxt').textContent='Clave de acceso requerida';
+  if(authFail||!(SESSION&&SESSION.token))$('#netTxt').textContent='Inicia sesión para sincronizar';
   const box=$('#pend'); box.hidden=!n; if(!n)return;
   $('#pendT').textContent='Pendientes de sincronizar ('+n+')';
   $('#syncNow').disabled=syncing;
@@ -1310,24 +1375,24 @@ function renderPend(){
   });
 }
 function later(it){clearTimeout(retryT);retryT=setTimeout(()=>syncNow(),Math.min(60000,5000*Math.max(1,it.tries||1)));}
-function getKey(){try{return localStorage.getItem('qaqc_key')||'';}catch(e){return '';}}
-function setKey(v){try{localStorage.setItem('qaqc_key',v);}catch(e){}}
 async function syncNow(manual){
+  if(!(SESSION&&SESSION.token)){if(manual)toast('Inicia sesión para sincronizar',true);renderPend();return;}
   if(syncing||(authFail&&!manual))return;
   if(!/^https:\/\/script\.google\.com\//.test(API_URL)){if(manual)toast('Falta configurar API_URL en index.html',true);renderPend();return;}
   if(!navigator.onLine){if(manual)toast('Sin conexión. Se enviará al volver internet.',true);renderPend();return;}
-  const it=Q.find(x=>!x.fatal); if(!it){renderPend();return;}
+  // Solo se envían los registros de la cuenta con sesión (el administrador puede enviar los de cualquiera)
+  const it=Q.find(x=>!x.fatal&&(!x.u||x.u===SESSION.user||SESSION.rol==='admin')); if(!it){renderPend();return;}
   syncing=true; clearTimeout(retryT); renderPend();
   const ctl=new AbortController(), guard=setTimeout(()=>ctl.abort(),40000);
   try{
     // text/plain evita la petición previa (preflight) que Apps Script no soporta
     const res=await fetch(API_URL,{method:'POST',redirect:'follow',signal:ctl.signal,
-      headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:getKey(),uid:it.uid,action:it.action,p:it.p})});
+      headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({token:SESSION.token,uid:it.uid,action:it.action,p:it.p})});
     let r; try{r=await res.json();}catch(_){throw new Error('Respuesta inválida: la implementación debe permitir acceso a "Cualquier persona"');}
     clearTimeout(guard); syncing=false;
+    if(r&&r.nuevoToken&&SESSION&&!r.auth){SESSION.token=r.nuevoToken;setSession(SESSION);}
     if(r&&r.ok){Q=Q.filter(x=>x.uid!==it.uid);qSave();toast(r.dup?'Registro ya estaba en la hoja':r.reemplazo?'Registro reemplazado en la fila '+r.row:r.fallback?'No se encontró la fila original: se ingresó como registro nuevo (fila '+r.row+')':'Registro sincronizado en la fila '+r.row);renderPend();syncNow();}
-    else if(r&&r.auth){authFail=true;it.err='Clave de acceso incorrecta';qSave();renderPend();
-      $('#keyCard').hidden=false;$('#keyIn').value='';toast('Clave de acceso incorrecta o faltante',true);}
+    else if(r&&r.auth){it.err='Sesión vencida';qSave();sesionVencida();}
     else if(r&&r.fatal){it.fatal=true;it.err=r.error||'Rechazado por el servidor';qSave();renderPend();toast('Un registro no se pudo enviar: '+it.err,true);syncNow();}
     else throw new Error((r&&r.error)||'Error del servidor');
   }catch(e){
@@ -1343,8 +1408,6 @@ function initOffline(){
   setInterval(()=>{if(Q.some(x=>!x.fatal))syncNow();},30000);
   addEventListener('beforeunload',e=>{if(!persist&&Q.length){e.preventDefault();e.returnValue='';}});
   $('#syncNow').onclick=()=>syncNow(true);
-  $('#keyBtn').onclick=()=>{window.closeMenu&&window.closeMenu(); const c=$('#keyCard');c.hidden=!c.hidden;if(!c.hidden){$('#keyIn').value=getKey();$('#keyIn').focus();}};
-  $('#keySave').onclick=()=>{setKey($('#keyIn').value.trim());authFail=false;$('#keyCard').hidden=true;toast('Clave guardada');renderPend();syncNow(true);refreshCfg();};
 
   // Instalación como app
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone, ib=$('#installBtn');
@@ -1417,7 +1480,7 @@ $('#save').onclick=async()=>{
   if(dec.accion==='cancelar') return;
   if(dec.accion==='reemplazar'&&dec.fila) p.reemplazarFila=dec.fila;
   if(dec.quitarUid){ Q=Q.filter(x=>x.uid!==dec.quitarUid); }
-  Q.push({uid:newUid(),p:p,action:(ACTIVE_FORM==='vigas'?'saveVigas':'saveInspeccion'),t:Date.now(),tries:0,err:''}); qSave();
+  Q.push({uid:newUid(),p:p,action:(ACTIVE_FORM==='vigas'?'saveVigas':'saveInspeccion'),u:(SESSION&&SESSION.user)||'',t:Date.now(),tries:0,err:''}); qSave();
   showBigCheck();
   toast(navigator.onLine?'Registro guardado. Enviando a la hoja…':'Sin conexión: registro guardado en este dispositivo. Se enviará al volver internet.');
   reset($('#keep').checked); renderPend(); syncNow(); homeLoaded=false; segLoaded=false; rechItems=null; personasLoaded=false; bqLoaded=false; projDetCache={}; refreshSegBadge();
@@ -1504,15 +1567,14 @@ function renderCondTab(){
   $('#condList').innerHTML = condDraft.length ? condDraft.map((r,ri)=>condRuleHtml(r,ri)).join('') : '<div class="count">No hay condicionales configuradas.</div>';
 }
 async function saveCfg(reset){
-  const adminKey=$('#adminKey').value.trim();
-  if(!adminKey){toast('Escribe la clave de administrador',true);return;}
+  if(!can('opciones')){toast('Tu cuenta no tiene permiso para editar las listas',true);return;}
   if(!navigator.onLine||!apiOK()){toast('Necesitas internet para guardar cambios en las listas',true);return;}
   const c=cleanCfg(draft), cd=cleanCond(condDraft);
   if(!reset&&['proyectos','inspectores','areas'].some(k=>!c[k].length)){toast('Proyectos, inspectores y áreas no pueden quedar vacíos',true);return;}
   const b=$('#cfgSave'); b.disabled=true; b.textContent='Guardando…';
   try{
-    const r=await api('saveConfig',{adminKey:adminKey,cfg:c,cond:cd,reset:!!reset});
-    if(r&&r.ok){CFG=normCfg(r.cfg);COND=normCond(r.cond);cfgRev=String(r.rev);cacheCfg();renderForm();setCfgOpen(false);$('#adminKey').value='';toast(reset?'Opciones restauradas':'Opciones guardadas');}
+    const r=await api('saveConfig',{cfg:c,cond:cd,reset:!!reset});
+    if(r&&r.ok){CFG=normCfg(r.cfg);COND=normCond(r.cond);cfgRev=String(r.rev);cacheCfg();renderForm();setCfgOpen(false);toast(reset?'Opciones restauradas':'Opciones guardadas');}
     else toast((r&&r.error)||'No se pudo guardar',true);
   }catch(e){toast('No se guardó: '+((e&&e.message)||e),true);}
   b.disabled=false; b.textContent='Guardar cambios';
@@ -1620,9 +1682,13 @@ function initCfgUI(){
 }
 const apiOK=()=>/^https:\/\/script\.google\.com\//.test(API_URL);
 async function api(action,data){
+  if(!(SESSION&&SESSION.token)) throw new Error('Inicia sesión para continuar');
   const res=await fetch(API_URL,{method:'POST',redirect:'follow',headers:{'Content-Type':'text/plain;charset=utf-8'},
-    body:JSON.stringify(Object.assign({action:action,key:getKey()},data||{}))});
-  try{return await res.json();}catch(_){throw new Error('Respuesta inválida del servidor');}
+    body:JSON.stringify(Object.assign({action:action,token:SESSION.token},data||{}))});
+  let r; try{r=await res.json();}catch(_){throw new Error('Respuesta inválida del servidor');}
+  if(r&&r.auth){ sesionVencida(); }                                          // sesión vencida o cerrada por el Administrador
+  else if(r&&r.nuevoToken&&SESSION){ SESSION.token=r.nuevoToken; setSession(SESSION); }   // renovación automática
+  return r;
 }
 let cfgBusy=false;
 async function refreshCfg(){
@@ -2198,7 +2264,7 @@ function initAna(){
 }
 
 /* ===== Aviso de nueva versión (compara con version.json y muestra los cambios) ===== */
-const APP_VERSION='2026.11.24-2';
+const APP_VERSION='2026.11.28-1';
 const VER_SEEN='qaqc_ver_visto';
 let verModo='', verUltimaRev=0, verPosponer=0;
 function verAbrir(v,modo){
@@ -2226,7 +2292,7 @@ async function revisarVersion(forzar){
     let seen=null; try{seen=localStorage.getItem(VER_SEEN);}catch(e){}
     if(seen!==APP_VERSION){
       try{localStorage.setItem(VER_SEEN,APP_VERSION);}catch(e){}
-      if(seen!==null||getKey()) verAbrir(v,'novedades');   // usuarios existentes ven las novedades una vez
+      if(seen!==null||(SESSION&&SESSION.token)) verAbrir(v,'novedades');   // usuarios existentes ven las novedades una vez
     }
   }catch(e){}
 }
@@ -2562,7 +2628,7 @@ function initRecepcion(){
     const generales=datosGeneralesGuia();
     RC_MATERIALES.forEach(m=>{
       const p=Object.assign({},generales,m);
-      Q.push({uid:newUid(),p:p,action:'guardarRecepcion',t:Date.now(),tries:0,err:''});
+      Q.push({uid:newUid(),p:p,action:'guardarRecepcion',u:(SESSION&&SESSION.user)||'',t:Date.now(),tries:0,err:''});
     });
     qSave();
     toast(RC_MATERIALES.length+' material(es) guardado(s). '+(navigator.onLine?'Enviando a la hoja…':'Se enviarán al volver internet.'));
@@ -3658,7 +3724,7 @@ function setSegBadge(n){
   if(typeof updateTabsFade==='function') updateTabsFade();
 }
 async function refreshSegBadge(){
-  if(!navigator.onLine) return;
+  if(!navigator.onLine||!can('seguimiento')) return;
   try{ const r=await api('getPending'); if(r&&r.ok) setSegBadge((r.items||[]).length); }catch(e){}
 }
 async function loadSeguimiento(force){
@@ -3694,12 +3760,11 @@ function initSeguimiento(){
     stopDraft.splice(+b.dataset.i,1); renderStopChips();
   });
   $('#segStopSave').onclick=async()=>{
-    const adminKey=$('#segAdminKey').value;
-    if(!adminKey){toast('Escribe la clave de administrador',true);return;}
+    if(!can('opciones')){toast('Tu cuenta no tiene permiso para editar las marcas detenidas',true);return;}
     $('#segStopSave').disabled=true;
     try{
-      const r=await api('saveConfig',{adminKey:adminKey,cfg:{marcasDetenidas:stopDraft}});
-      if(r&&r.ok){CFG=normCfg(r.cfg);cfgRev=String(r.rev);cacheCfg();$('#segAdminKey').value='';toast('Marcas detenidas guardadas');}
+      const r=await api('saveConfig',{cfg:{marcasDetenidas:stopDraft}});
+      if(r&&r.ok){CFG=normCfg(r.cfg);cfgRev=String(r.rev);cacheCfg();toast('Marcas detenidas guardadas');}
       else toast(r&&r.error||'No se pudo guardar',true);
     }catch(e){toast('Sin conexión: no se pudo guardar',true);}
     $('#segStopSave').disabled=false;
@@ -3733,48 +3798,260 @@ function initSeguimiento(){
   };
 }
 
+/* ===== Cuentas: sesión, permisos, ingreso y administración de usuarios ===== */
 const SESSION_KEY='qaqc_session';
-function getSession(){try{return JSON.parse(localStorage.getItem(SESSION_KEY)||'null');}catch(e){return null;}}
+function getSession(){try{const s=JSON.parse(localStorage.getItem(SESSION_KEY)||'null');return s&&s.token?s:null;}catch(e){return null;}}
 function setSession(v){try{localStorage.setItem(SESSION_KEY,JSON.stringify(v));}catch(e){}}
 function clearSession(){try{localStorage.removeItem(SESSION_KEY);}catch(e){}}
-let SESSION=getSession();
-function applySession(){
-  const overlay=$('#loginOverlay'),box=$('#inspectorBox'),who=$('#whoami'),whoTxt=$('#whoamiTxt'),logout=$('#logoutBtn');
-  if(SESSION&&SESSION.nombre){
-    overlay.hidden=true; box.textContent=SESSION.nombre; box.closest('.field').classList.remove('invalid');
-    who.hidden=false; whoTxt.textContent='Inspector: '+SESSION.nombre; logout.hidden=false;
-    if($('#rc_inspectorBox'))$('#rc_inspectorBox').textContent=SESSION.nombre;
-  }else{
-    overlay.hidden=false; box.textContent='—'; who.hidden=true; logout.hidden=true;
-    if($('#rc_inspectorBox'))$('#rc_inspectorBox').textContent='—';
-    $('#loginUser').value=''; $('#loginPass').value=''; $('#loginErr').style.display='none'; $('#loginUser').focus();
-  }
-}
-async function doLogin(){
-  const u=$('#loginUser').value.trim(), p=$('#loginPass').value, err=$('#loginErr');
-  err.style.display='none';
-  if(!u||!p){err.textContent='Escribe tu usuario y tu clave.'; err.style.display='block'; return;}
-  if(!apiOK()){err.textContent='Falta configurar API_URL en index.html.'; err.style.display='block'; return;}
-  if(!navigator.onLine){err.textContent='Necesitas internet para iniciar sesión.'; err.style.display='block'; return;}
-  const b=$('#loginBtn'); b.disabled=true; b.textContent='Ingresando…';
-  try{
-    const res=await fetch(API_URL,{method:'POST',redirect:'follow',headers:{'Content-Type':'text/plain;charset=utf-8'},
-      body:JSON.stringify({action:'login',user:u,pass:p})});
-    const r=await res.json();
-    if(r&&r.ok){SESSION={user:u,nombre:r.nombre}; setSession(SESSION); applySession(); toast('Sesión iniciada: '+r.nombre); refreshCfg();}
-    else{err.textContent=(r&&r.error)||'Usuario o clave incorrecta'; err.style.display='block';}
-  }catch(e){err.textContent='No se pudo conectar. Intenta de nuevo.'; err.style.display='block';}
-  b.disabled=false; b.textContent='Ingresar';
-}
-function initLogin(){
-  $('#loginBtn').onclick=doLogin;
-  $('#loginPass').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();doLogin();}};
-  $('#loginUser').onkeydown=e=>{if(e.key==='Enter')$('#loginPass').focus();};
-  $('#logoutBtn').onclick=()=>{window.closeMenu&&window.closeMenu(); if(confirm('¿Cerrar sesión?')){SESSION=null;clearSession();applySession();}};
-  applySession();
+let SESSION=getSession();   // { token, user, nombre, rol, perms[], debeCambiar }
+const can=p=>!!SESSION&&(SESSION.rol==='admin'||(SESSION.perms||[]).indexOf(p)>=0);
+
+// Qué permiso exige cada pantalla, su pestaña y su contenedor
+const PANT_PERM={home:'inicio',insp:'registrar_insp',vigas:'registrar_vigas',recepcion:'registrar_recepcion',seg:'seguimiento',buscar:'consultar',personas:'consultar',calc:'herramientas',informes:'informes',usuarios:'usuarios'};
+const PANT_TAB={home:'tabFormHome',insp:'tabFormInsp',vigas:'tabFormVigas',recepcion:'tabFormRecepcion',seg:'tabFormSeg',buscar:'tabFormBuscar',personas:'tabFormPersonas',calc:'tabFormCalc',informes:'tabFormInformes'};
+const PANT_EL={home:'homeScreen',insp:'f',vigas:'fVigas',recepcion:'recepcionScreen',seg:'segScreen',personas:'personasScreen',buscar:'buscarScreen',calc:'calcScreen',informes:'informesScreen',usuarios:'usersScreen',noperm:'noPermCard'};
+const GRUPOS={registrar:['insp','vigas','recepcion'],consultar:['seg','buscar','personas'],herramientas:['calc','informes']};
+const GRUPO_BTN={registrar:'grpRegistrar',consultar:'grpConsultar',herramientas:'grpHerramientas'};
+const ORDEN_PANT=['home','insp','vigas','recepcion','seg','buscar','personas','calc','informes','usuarios'];
+const puedePantalla=n=>{const p=PANT_PERM[n];return n==='noperm'||!p||can(p);};
+const primeraPantalla=()=>ORDEN_PANT.find(puedePantalla)||'';
+// Antes de iniciar sesión no se restringe nada (la pantalla de ingreso cubre todo); después, solo lo permitido.
+function pantallaPermitida(n){ if(!SESSION||puedePantalla(n)) return n; return primeraPantalla()||'noperm'; }
+function primeraDelGrupo(g){ const last=NAV_LAST[g]; if(last&&puedePantalla(last)) return last; return GRUPOS[g].find(puedePantalla)||''; }
+
+// Muestra solo las secciones permitidas a la cuenta
+function aplicarPermisos(){
+  Object.keys(PANT_TAB).forEach(n=>{ const e=$('#'+PANT_TAB[n]); if(e) e.style.display=puedePantalla(n)?'':'none'; });
+  Object.keys(GRUPOS).forEach(g=>{ const e=$('#'+GRUPO_BTN[g]); if(e) e.style.display=GRUPOS[g].some(puedePantalla)?'':'none'; });
+  $('#cfgBtn').style.display=can('opciones')?'':'none';
+  $('#usersBtn').style.display=can('usuarios')?'':'none';
+  const st=$('#segStopCard'); if(st) st.style.display=can('opciones')?'':'none';
+  const vis=Object.keys(PANT_EL).find(n=>{const e=$('#'+PANT_EL[n]);return e&&!e.hidden;});
+  if(!vis||vis==='noperm'||!puedePantalla(vis)) switchForm(primeraPantalla()||'noperm');
+  if(typeof updateTabsFade==='function') updateTabsFade();
 }
 
-$('#tabFormHome').onclick=()=>switchForm('home'); $('#tabFormInsp').onclick=()=>switchForm('insp'); $('#tabFormVigas').onclick=()=>switchForm('vigas'); $('#tabFormRecepcion').onclick=()=>switchForm('recepcion'); $('#tabFormSeg').onclick=()=>switchForm('seg'); $('#tabFormPersonas').onclick=()=>switchForm('personas'); $('#tabFormCalc').onclick=()=>switchForm('calc'); $('#tabFormBuscar').onclick=()=>switchForm('buscar'); $('#tabFormInformes').onclick=()=>switchForm('informes');
+function applySession(){
+  const overlay=$('#loginOverlay'),box=$('#inspectorBox'),who=$('#whoami'),whoTxt=$('#whoamiTxt'),logout=$('#logoutBtn');
+  if(SESSION&&SESSION.token){
+    overlay.hidden=true; box.textContent=SESSION.nombre; const f=box.closest('.field'); if(f) f.classList.remove('invalid');
+    who.hidden=false; whoTxt.textContent=(SESSION.rol==='admin'?'Administrador: ':'Usuario: ')+SESSION.nombre; logout.hidden=false;
+    $('#accountBtn').hidden=false;
+    if($('#rc_inspectorBox')) $('#rc_inspectorBox').textContent=SESSION.nombre;
+    aplicarPermisos();
+    if(SESSION.debeCambiar) abrirClave(true);
+  }else{
+    overlay.hidden=false; box.textContent='—'; who.hidden=true; logout.hidden=true; $('#accountBtn').hidden=true;
+    if($('#rc_inspectorBox')) $('#rc_inspectorBox').textContent='—';
+    $('#loginUser').value=''; $('#loginPass').value=''; $('#loginPass').type='password'; $('#loginErr').style.display='none';
+    cerrarClave(true); setTimeout(()=>{ try{$('#loginUser').focus();}catch(e){} },60);
+  }
+}
+const CACHES_PRIVADAS=['qaqc_home_v1','qaqc_ana_v1','qaqc_projdet_v1','qaqc_busqueda_v1','qaqc_personas_v1','qaqc_ana_sel'];
+function cerrarSesion(){
+  SESSION=null; clearSession();
+  CACHES_PRIVADAS.forEach(k=>{ try{localStorage.removeItem(k);}catch(e){} });   // no se deja información de la cuenta en el dispositivo
+  setTimeout(()=>location.reload(),250);                                     // pausa breve para que el navegador termine de guardar; los registros pendientes se conservan
+}
+// La sesión venció o el Administrador la cerró: vuelve a la página de ingreso (los pendientes se conservan)
+function sesionVencida(){
+  if(!SESSION) return;
+  SESSION=null; clearSession(); authFail=true; applySession();
+  const e=$('#loginErr'); e.textContent='Tu sesión venció o fue cerrada. Ingresa de nuevo.'; e.style.display='block';
+}
+async function doLogin(){
+  const u=$('#loginUser').value.trim().toLowerCase(), p=$('#loginPass').value, err=$('#loginErr'), btn=$('#loginBtn');
+  err.style.display='none';
+  const falla=t=>{ err.textContent=t; err.style.display='block'; };
+  if(!u||!p){ falla('Escribe tu usuario y contraseña.'); return; }
+  if(!apiOK()){ falla('Falta configurar API_URL en index.html'); return; }
+  if(!navigator.onLine){ falla('Necesitas conexión a internet para iniciar sesión.'); return; }
+  btn.disabled=true; const t0=btn.textContent; btn.textContent='Ingresando…';
+  try{
+    const res=await fetch(API_URL,{method:'POST',redirect:'follow',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'login',user:u,pass:p})});
+    const r=await res.json();
+    if(r&&r.ok&&r.token){
+      const pf=r.perfil||{};
+      SESSION={token:r.token,user:pf.user||u,nombre:pf.nombre||r.nombre||u,rol:pf.rol||'usuario',perms:pf.perms||[],debeCambiar:!!pf.debeCambiar};
+      setSession(SESSION); authFail=false; applySession(); toast('Sesión iniciada: '+SESSION.nombre);
+      postLogin();
+    }else falla((r&&r.error)||'No se pudo iniciar sesión');
+  }catch(e){ falla('No se pudo conectar con el servidor. Revisa tu internet e inténtalo de nuevo.'); }
+  finally{ btn.disabled=false; btn.textContent=t0; }
+}
+function postLogin(){
+  refreshCfg(); refreshSegBadge(); renderPend(); syncNow(true);
+  try{ switchForm(ACTIVE_FORM); }catch(e){}     // vuelve a cargar los datos de la pantalla actual con la nueva sesión
+}
+let lastWho=0;
+async function refrescarSesion(){
+  lastWho=Date.now();
+  if(!(SESSION&&SESSION.token)||!navigator.onLine||!apiOK()) return;
+  try{
+    const r=await api('whoami');
+    if(r&&r.ok&&r.perfil&&SESSION){
+      const pf=r.perfil, cambio=JSON.stringify([SESSION.nombre,SESSION.rol,SESSION.perms,SESSION.debeCambiar])!==JSON.stringify([pf.nombre,pf.rol,pf.perms,!!pf.debeCambiar]);
+      Object.assign(SESSION,{nombre:pf.nombre,rol:pf.rol,perms:pf.perms,debeCambiar:!!pf.debeCambiar});
+      setSession(SESSION);
+      if(cambio) applySession();                 // el Administrador cambió sus permisos: se reflejan al instante
+    }
+  }catch(e){}
+}
+
+/* ---- Cambio de contraseña (voluntario o exigido al primer ingreso) ---- */
+let pwdForzado=false;
+function abrirClave(forzado){
+  pwdForzado=!!forzado;
+  $('#pwdTitulo').textContent=forzado?'Debes cambiar tu contraseña':'Mi cuenta';
+  $('#pwdSub').textContent=forzado?'Por seguridad, elige una contraseña propia antes de continuar.':'Usuario: '+((SESSION&&SESSION.user)||'')+' · '+((SESSION&&SESSION.nombre)||'');
+  ['#pwdActual','#pwdNueva','#pwdRep'].forEach(s=>{$(s).value='';}); $('#pwdErr').style.display='none';
+  $('#pwdCancel').style.display=forzado?'none':'';
+  $('#pwdOverlay').hidden=false; $('#pwdModal').hidden=false; setTimeout(()=>{ try{$('#pwdActual').focus();}catch(e){} },80);
+}
+function cerrarClave(){ $('#pwdOverlay').hidden=true; $('#pwdModal').hidden=true; pwdForzado=false; }
+async function guardarClave(){
+  const a=$('#pwdActual').value, n=$('#pwdNueva').value, r2=$('#pwdRep').value, err=$('#pwdErr'), btn=$('#pwdOk');
+  const falla=t=>{ err.textContent=t; err.style.display='block'; };
+  err.style.display='none';
+  if(!a){ falla('Escribe tu contraseña actual.'); return; }
+  if(n.length<6){ falla('La nueva contraseña debe tener al menos 6 caracteres.'); return; }
+  if(n!==r2){ falla('Las contraseñas nuevas no coinciden.'); return; }
+  if(n===a){ falla('La nueva contraseña debe ser distinta de la actual.'); return; }
+  if(!navigator.onLine){ falla('Necesitas conexión a internet para cambiarla.'); return; }
+  btn.disabled=true; const t0=btn.textContent; btn.textContent='Guardando…';
+  try{
+    const r=await api('cambiarMiClave',{actual:a,nueva:n});
+    if(r&&r.ok){ if(SESSION){ SESSION.debeCambiar=false; setSession(SESSION); } cerrarClave(); toast('Contraseña actualizada'); }
+    else falla((r&&r.error)||'No se pudo cambiar la contraseña');
+  }catch(e){ falla('No se pudo conectar con el servidor.'); }
+  finally{ btn.disabled=false; btn.textContent=t0; }
+}
+
+/* ---- Administración de usuarios (solo cuentas con permiso "usuarios") ---- */
+let USR={lista:[],permisos:[],perfiles:{},max:100,total:0,abierto:''};
+const usrFecha=iso=>{ if(!iso) return 'nunca'; const d=new Date(iso); if(isNaN(d)) return '—'; const p=n=>String(n).padStart(2,'0'); return p(d.getDate())+'-'+p(d.getMonth()+1)+'-'+d.getFullYear()+' '+p(d.getHours())+':'+p(d.getMinutes()); };
+const usrPermChecks=sel=>USR.permisos.map(p=>'<label><input type="checkbox" data-perm="'+esc(p.k)+'"'+(sel.indexOf(p.k)>=0?' checked':'')+'><span>'+esc(p.t)+'</span></label>').join('');
+const usrLeerPerms=box=>[...box.querySelectorAll('input[data-perm]:checked')].map(i=>i.dataset.perm);
+function usrAplicarPerfil(box,perfil){ const sel=perfil==='ninguno'?[]:(USR.perfiles[perfil]||[]); box.querySelectorAll('input[data-perm]').forEach(i=>{ i.checked=sel.indexOf(i.dataset.perm)>=0; }); }
+async function loadUsuarios(silencioso){
+  if(!can('usuarios')) return;
+  if(!silencioso) $('#usrList').innerHTML=skeletonRows(3);
+  try{
+    const r=await api('usuariosListar');
+    if(r&&r.ok){ USR.lista=r.usuarios; USR.permisos=r.permisos; USR.perfiles=r.perfiles; USR.max=r.max; USR.total=r.total; renderUsuarios(); }
+    else $('#usrList').innerHTML='<div class="count">'+esc((r&&r.error)||'No se pudo cargar la lista de usuarios')+'</div>';
+  }catch(e){ $('#usrList').innerHTML='<div class="count">No se pudo cargar (sin conexión o error de red).</div>'; }
+}
+function renderUsuarios(){
+  const q=norm_($('#usrSearch').value||'');
+  const c=$('#usrCount'); c.textContent=USR.total+' de '+USR.max+' usuarios'; c.style.color=USR.total>=USR.max?'var(--bad)':USR.total>=USR.max*0.9?'var(--adv)':'';
+  $('#usrNew').disabled=USR.total>=USR.max;
+  if(!$('#usrNewPerms').children.length) $('#usrNewPerms').innerHTML=usrPermChecks(USR.perfiles.inspector||[]);
+  const lista=USR.lista.filter(u=>!q||norm_(u.nombre+' '+u.u).indexOf(q)>=0);
+  $('#usrList').innerHTML=lista.length?lista.map(usrRowHtml).join(''):'<div class="count">No hay usuarios que coincidan.</div>';
+}
+function usrRowHtml(u){
+  const ab=USR.abierto===u.u;
+  const chips=(u.rol==='admin'?'<span class="uchip adm">Administrador</span>':'')+(u.activo?'<span class="uchip ok">Activo</span>':'<span class="uchip off">Desactivado</span>')+(u.debeCambiar?'<span class="uchip">Debe cambiar su contraseña</span>':'');
+  const permTxt=u.rol==='admin'?'Todos los permisos':(u.perms.length?u.perms.map(k=>(USR.permisos.find(p=>p.k===k)||{t:k}).t).join(' · '):'Sin permisos asignados');
+  let h='<div class="usrRow" data-u="'+esc(u.u)+'"><div class="top"><div><div class="nm">'+esc(u.nombre)+'</div><div class="un">@'+esc(u.u)+' · Último ingreso: '+usrFecha(u.ultimo)+'</div>'+chips+'</div><button type="button" class="mini" data-act="edit">'+(ab?'Cerrar':'Editar')+'</button></div><div class="count" style="margin-top:6px">'+esc(permTxt)+'</div>';
+  if(ab){
+    h+='<div class="usrEdit"><div class="field"><label>Nombre completo</label><input data-f="nombre" value="'+esc(u.nombre)+'" autocomplete="off"></div>';
+    if(!u.protegido){
+      h+='<label class="chkRow" style="margin-top:12px"><input type="checkbox" data-f="activo"'+(u.activo?' checked':'')+'><span>Cuenta activa (si la desactivas, no podrá ingresar y se cierra su sesión)</span></label>'+
+        '<label class="chkRow" style="margin-top:8px"><input type="checkbox" data-f="admin"'+(u.rol==='admin'?' checked':'')+'><span><b>Administrador</b>: todos los permisos y administra usuarios</span></label>'+
+        '<div class="count" style="margin-top:12px">Permisos:</div><div class="presetRow"><button type="button" class="mini" data-act="preset" data-p="inspector">Perfil Inspector</button><button type="button" class="mini" data-act="preset" data-p="supervisor">Supervisor</button><button type="button" class="mini" data-act="preset" data-p="consulta">Solo consulta</button><button type="button" class="mini" data-act="preset" data-p="ninguno">Ninguno</button></div>'+
+        '<div class="permGrid'+(u.rol==='admin'?' off':'')+'" data-grid>'+usrPermChecks(u.perms)+'</div>';
+    }
+    h+='<div class="add"><button type="button" data-act="save">Guardar cambios</button></div>'+
+      '<div class="field"><label>Nueva contraseña (la defines tú, mínimo 6 caracteres)</label><input data-f="clave" autocomplete="off" placeholder="Escribe la contraseña nueva"></div>'+
+      '<label class="chkRow" style="margin-top:8px"><input type="checkbox" data-f="deb"><span>Pedir que la cambie al ingresar</span></label>'+
+      '<div class="add"><button type="button" data-act="pass">Cambiar contraseña</button>'+(u.protegido?'':'<button type="button" class="btnDanger" data-act="del">Eliminar usuario</button>')+'</div></div>';
+  }
+  return h+'</div>';
+}
+async function usrLlamar(accion,datos,okMsg){
+  try{
+    const r=await api(accion,datos);
+    if(r&&r.ok){ if(okMsg) toast(okMsg); await loadUsuarios(true); return r; }
+    toast((r&&r.error)||'No se pudo completar la acción',true);
+  }catch(e){ toast('No se pudo conectar con el servidor',true); }
+  return null;
+}
+function initUsuarios(){
+  $('#usrSearch').oninput=renderUsuarios;
+  $('#usrNew').onclick=()=>{
+    const c=$('#usrFormCard'); c.hidden=false;
+    if(!$('#usrNewPerms').children.length) $('#usrNewPerms').innerHTML=usrPermChecks(USR.perfiles.inspector||[]);
+    $('#usrErr').style.display='none'; setTimeout(()=>{ try{$('#usrNombre').focus();}catch(e){} },60);
+    c.scrollIntoView({behavior:'smooth',block:'start'});
+  };
+  $('#usrCancel').onclick=()=>{ $('#usrFormCard').hidden=true; };
+  ['usrNombre','usrUser','usrClave'].forEach(i=>$('#'+i).addEventListener('input',()=>{ $('#'+i).closest('.field').classList.remove('invalid'); $('#usrErr').style.display='none'; }));
+  $('#usrPerfil').onchange=()=>usrAplicarPerfil($('#usrNewPerms'),$('#usrPerfil').value);
+  $('#usrAdmin').onchange=()=>$('#usrNewPerms').classList.toggle('off',$('#usrAdmin').checked);
+  $('#usrCreate').onclick=async()=>{
+    const nombre=$('#usrNombre').value.trim(), user=$('#usrUser').value.trim().toLowerCase(), clave=$('#usrClave').value, err=$('#usrErr');
+    ['usrNombre','usrUser','usrClave'].forEach(i=>$('#'+i).closest('.field').classList.remove('invalid'));
+    const mal=(id,t)=>{ $('#'+id).closest('.field').classList.add('invalid'); err.textContent=t; err.style.display='block'; };
+    err.style.display='none';
+    if(nombre.length<3) return mal('usrNombre','Escribe el nombre completo.');
+    if(!/^[a-z0-9._-]{3,30}$/.test(user)) return mal('usrUser','El usuario debe tener de 3 a 30 caracteres: letras minúsculas, números, punto, guion o guion bajo.');
+    if(clave.length<6) return mal('usrClave','La contraseña debe tener al menos 6 caracteres.');
+    const btn=$('#usrCreate'); btn.disabled=true;
+    try{
+      const r=await api('usuarioCrear',{user:user,nombre:nombre,clave:clave,rol:$('#usrAdmin').checked?'admin':'usuario',perms:usrLeerPerms($('#usrNewPerms')),debeCambiar:$('#usrDeb').checked});
+      if(r&&r.ok){
+        toast('Usuario creado. Entrégale su usuario «'+user+'» y su contraseña.');
+        ['usrNombre','usrUser','usrClave'].forEach(i=>{$('#'+i).value='';}); $('#usrAdmin').checked=false; $('#usrDeb').checked=false; $('#usrPerfil').value='inspector'; $('#usrNewPerms').classList.remove('off'); usrAplicarPerfil($('#usrNewPerms'),'inspector');
+        $('#usrFormCard').hidden=true; await loadUsuarios(true);
+      }else{ err.textContent=(r&&r.error)||'No se pudo crear el usuario'; err.style.display='block'; }
+    }catch(e){ err.textContent='No se pudo conectar con el servidor.'; err.style.display='block'; }
+    finally{ btn.disabled=false; }
+  };
+  const lista=$('#usrList');
+  lista.addEventListener('change',e=>{
+    if(e.target.matches('[data-f="admin"]')){ const g=e.target.closest('.usrEdit').querySelector('[data-grid]'); if(g) g.classList.toggle('off',e.target.checked); }
+  });
+  lista.addEventListener('click',async e=>{
+    const b=e.target.closest('[data-act]'); if(!b) return;
+    const row=b.closest('.usrRow'), u=row.dataset.u, ed=row.querySelector('.usrEdit'), act=b.dataset.act;
+    if(act==='edit'){ USR.abierto=USR.abierto===u?'':u; renderUsuarios(); return; }
+    if(act==='preset'){ usrAplicarPerfil(ed.querySelector('[data-grid]'),b.dataset.p); return; }
+    const esYo=SESSION&&SESSION.user===u;
+    if(act==='save'){
+      const datos={user:u,nombre:ed.querySelector('[data-f="nombre"]').value.trim()};
+      const act2=ed.querySelector('[data-f="activo"]'), adm=ed.querySelector('[data-f="admin"]'), grid=ed.querySelector('[data-grid]');
+      if(act2) datos.activo=act2.checked; if(adm) datos.rol=adm.checked?'admin':'usuario'; if(grid) datos.perms=usrLeerPerms(grid);
+      if(esYo&&act2&&!act2.checked){ toast('No puedes desactivar tu propia cuenta',true); return; }
+      const r=await usrLlamar('usuarioEditar',datos,'Cambios guardados'); if(r&&esYo) refrescarSesion();
+    }else if(act==='pass'){
+      const clave=ed.querySelector('[data-f="clave"]').value;
+      if(clave.length<6){ toast('La contraseña debe tener al menos 6 caracteres',true); return; }
+      const r=await usrLlamar('usuarioClave',{user:u,clave:clave,debeCambiar:ed.querySelector('[data-f="deb"]').checked},'Contraseña actualizada. Se cerró su sesión anterior.');
+      if(r) ed.querySelector('[data-f="clave"]').value='';
+    }else if(act==='del'){
+      if(!confirm('¿Eliminar al usuario «'+u+'»? Esta acción no se puede deshacer.')) return;
+      USR.abierto=''; await usrLlamar('usuarioEliminar',{user:u},'Usuario eliminado');
+    }
+  });
+}
+
+function initLogin(){
+  applySession();
+  $('#loginBtn').onclick=doLogin;
+  ['#loginUser','#loginPass'].forEach(s=>$(s).addEventListener('keydown',e=>{ if(e.key==='Enter') doLogin(); }));
+  $('#loginEye').onclick=()=>{ const i=$('#loginPass'); i.type=i.type==='password'?'text':'password'; };
+  $('#logoutBtn').onclick=()=>{ window.closeMenu&&window.closeMenu(); const n=Q.length;
+    if(confirm('¿Cerrar sesión?'+(n?'\n\nTienes '+n+' registro(s) sin sincronizar; se enviarán cuando vuelvas a ingresar.':''))) cerrarSesion(); };
+  $('#accountBtn').onclick=()=>{ window.closeMenu&&window.closeMenu(); abrirClave(false); };
+  $('#usersBtn').onclick=()=>{ window.closeMenu&&window.closeMenu(); switchForm('usuarios'); };
+  $('#pwdOk').onclick=guardarClave; $('#pwdCancel').onclick=()=>cerrarClave(); $('#pwdOverlay').onclick=()=>{ if(!pwdForzado) cerrarClave(); };
+  ['#pwdActual','#pwdNueva','#pwdRep'].forEach(s=>$(s).addEventListener('keydown',e=>{ if(e.key==='Enter') guardarClave(); }));
+  initUsuarios();
+  refrescarSesion();
+  document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&Date.now()-lastWho>5*60*1000) refrescarSesion(); });
+}
 function updateTabsFade(){
   const el=$('#formTabs'), w=$('#tabsWrap');
   const max=el.scrollWidth-el.clientWidth;
