@@ -1,7 +1,9 @@
 {
-  "version": "2026.11.24-2",
-  "fecha": "24-11-2026",
+  "version": "2026.11.28-1",
+  "fecha": "28-11-2026",
   "cambios": [
-    "Gráfico de actividad: ahora se ve completo al elegir un mes u otro período largo. Cada día muestra su número y la inicial del día de la semana, se adapta al ancho de la pantalla y al pasar el mouse o tocar una barra aparece el detalle."
+    "Nuevo sistema de cuentas: ahora se ingresa con usuario y contraseña propios. Ya no se pide la clave de acceso del dispositivo y la sesión queda abierta.",
+    "El Administrador puede crear hasta 100 usuarios con contraseña personalizada y elegir qué secciones puede usar cada cuenta (menú ☰ → Administrar usuarios).",
+    "Cada usuario puede cambiar su contraseña desde el menú ☰ → Mi cuenta. Si ves esta ventana por primera vez, tendrás que volver a iniciar sesión una vez."
   ]
 }
