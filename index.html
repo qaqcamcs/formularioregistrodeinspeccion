@@ -2264,7 +2264,7 @@ function initAna(){
 }
 
 /* ===== Aviso de nueva versión (compara con version.json y muestra los cambios) ===== */
-const APP_VERSION='2026.11.28-1';
+const APP_VERSION='2026.11.30-1';
 const VER_SEEN='qaqc_ver_visto';
 let verModo='', verUltimaRev=0, verPosponer=0;
 function verAbrir(v,modo){
@@ -4036,6 +4036,9 @@ function initUsuarios(){
     }
   });
 }
+
+// Pestañas: cada botón abre su pantalla (el permiso se valida dentro de switchForm)
+$('#tabFormHome').onclick=()=>switchForm('home'); $('#tabFormInsp').onclick=()=>switchForm('insp'); $('#tabFormVigas').onclick=()=>switchForm('vigas'); $('#tabFormRecepcion').onclick=()=>switchForm('recepcion'); $('#tabFormSeg').onclick=()=>switchForm('seg'); $('#tabFormPersonas').onclick=()=>switchForm('personas'); $('#tabFormCalc').onclick=()=>switchForm('calc'); $('#tabFormBuscar').onclick=()=>switchForm('buscar'); $('#tabFormInformes').onclick=()=>switchForm('informes');
 
 function initLogin(){
   applySession();
