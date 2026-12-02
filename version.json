@@ -1,8 +1,7 @@
 {
-  "version": "2026.11.30-1",
-  "fecha": "30-11-2026",
+  "version": "2026.12.02-1",
+  "fecha": "02-12-2026",
   "cambios": [
-    "Corrección: los botones Inicio y las subpestañas (Vigas, Recepción, Seguimiento, Búsqueda, Informes, etc.) volvieron a responder al tocarlos.",
-    "Las cuentas principales (ngajardo, mcortez y asuarez) ahora pueden editar las listas y agregar proyectos desde el menú ☰ → Opciones."
+    "Nueva opción «Crear una cuenta» en la pantalla de ingreso: cada persona pone su nombre y apellido, usuario y contraseña. La cuenta queda pendiente hasta que el Administrador la apruebe (menú ☰ → Administrar usuarios)."
   ]
 }
