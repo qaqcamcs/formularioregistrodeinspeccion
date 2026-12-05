@@ -1,7 +1,7 @@
 {
-  "version": "2026.12.02-1",
-  "fecha": "02-12-2026",
+  "version": "2026.12.05-1",
+  "fecha": "05-12-2026",
   "cambios": [
-    "Nueva opción «Crear una cuenta» en la pantalla de ingreso: cada persona pone su nombre y apellido, usuario y contraseña. La cuenta queda pendiente hasta que el Administrador la apruebe (menú ☰ → Administrar usuarios)."
+    "Cuentas nuevas: mientras esperan la aprobación del Administrador, ahora pueden ver únicamente la sección Inicio (con un aviso de cuenta pendiente). El Administrador les va dando permiso para las demás secciones desde ☰ → Administrar usuarios."
   ]
 }
