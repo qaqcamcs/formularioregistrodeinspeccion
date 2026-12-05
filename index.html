@@ -404,6 +404,8 @@ input[type="date"],input[type="time"]{color-scheme:dark}
 .loginOverlay{background:#071530;overflow-y:auto}
 .loginPage{width:100%;max-width:400px;display:flex;flex-direction:column;align-items:center;gap:18px;margin:auto}
 .loginLogo{max-width:230px;width:70%;height:auto}
+.pendBanner{margin:0 0 14px;padding:12px 14px;border-radius:12px;border:1px solid var(--pri);background:rgba(255,106,26,.12);display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;line-height:1.4}
+.pendBanner b{color:#ffb27a}
 .loginSwitch{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);text-align:center;font-size:.9rem;color:var(--mut)}
 .linkBtn{background:none;border:0;color:#ffb27a;font:inherit;font-weight:700;cursor:pointer;padding:6px 4px;min-height:36px;text-decoration:underline}
 .loginCard .field{margin-bottom:12px}
@@ -624,11 +626,16 @@ input[type="date"],input[type="time"]{color-scheme:dark}
   <div class="add" style="margin-top:14px"><button type="button" id="updMas">Más tarde</button><button type="button" id="updAhora">Actualizar ahora</button></div>
 </div>
 <div id="bigCheck"><div class="circle">✓</div></div>
+<div class="pendBanner" id="pendBanner" hidden>
+  <div>⏳ <b>Tu cuenta está pendiente de aprobación.</b> Por ahora solo puedes ver <b>Inicio</b>. Cuando el Administrador te asigne más permisos, aparecerán las demás secciones.</div>
+  <button type="button" class="mini" id="pendRevisar">Revisar si ya me aprobaron</button>
+</div>
 <section id="usersScreen" hidden>
   <section class="card">
     <div class="cardHead"><h2>👥 Administrar usuarios</h2><span class="count" id="usrCount" style="margin:0"></span></div>
     <div class="count">Crea cuentas con su propia contraseña y elige qué puede hacer cada una. Máximo <b>100</b> usuarios (sin contar al Administrador).</div>
-    <label class="chkRow" style="margin-top:12px"><input type="checkbox" id="usrRegAbierto" checked><span>Permitir que las personas creen su propia cuenta desde la pantalla de ingreso (quedan <b>pendientes</b> hasta que las apruebes)</span></label>
+    <label class="chkRow" style="margin-top:12px"><input type="checkbox" id="usrRegInicio" checked><span>Mientras esperan aprobación, las cuentas nuevas pueden ver <b>Inicio</b> (si lo desmarcas, no verán nada hasta que las apruebes)</span></label>
+    <label class="chkRow" style="margin-top:8px"><input type="checkbox" id="usrRegAbierto" checked><span>Permitir que las personas creen su propia cuenta desde la pantalla de ingreso (quedan <b>pendientes</b> hasta que las apruebes)</span></label>
     <div class="add" style="margin-top:12px"><button type="button" id="usrNew">+ Crear usuario</button><input id="usrSearch" placeholder="Buscar por nombre o usuario…" autocomplete="off" style="flex:1;min-width:160px"></div>
   </section>
   <section class="card" id="usrFormCard" hidden>
@@ -2282,7 +2289,7 @@ function initAna(){
 }
 
 /* ===== Aviso de nueva versión (compara con version.json y muestra los cambios) ===== */
-const APP_VERSION='2026.12.02-1';
+const APP_VERSION='2026.12.05-1';
 const VER_SEEN='qaqc_ver_visto';
 let verModo='', verUltimaRev=0, verPosponer=0;
 function verAbrir(v,modo){
@@ -3855,11 +3862,13 @@ function applySession(){
     overlay.hidden=true; box.textContent=SESSION.nombre; const f=box.closest('.field'); if(f) f.classList.remove('invalid');
     who.hidden=false; whoTxt.textContent=(SESSION.rol==='admin'?'Administrador: ':'Usuario: ')+SESSION.nombre; logout.hidden=false;
     $('#accountBtn').hidden=false;
+    $('#pendBanner').hidden=!SESSION.pendiente;
+    $('#noPermCard h2').textContent=SESSION.pendiente?'Tu cuenta está pendiente de aprobación':'Tu cuenta no tiene permisos asignados';
     if($('#rc_inspectorBox')) $('#rc_inspectorBox').textContent=SESSION.nombre;
     aplicarPermisos();
     if(SESSION.debeCambiar) abrirClave(true);
   }else{
-    overlay.hidden=false; box.textContent='—'; who.hidden=true; logout.hidden=true; $('#accountBtn').hidden=true;
+    overlay.hidden=false; box.textContent='—'; who.hidden=true; logout.hidden=true; $('#accountBtn').hidden=true; $('#pendBanner').hidden=true;
     if($('#rc_inspectorBox')) $('#rc_inspectorBox').textContent='—';
     $('#loginUser').value=''; $('#loginPass').value=''; $('#loginPass').type='password'; $('#loginErr').style.display='none';
     vistaLogin('login'); consultarRegistro();
@@ -3891,7 +3900,7 @@ async function doLogin(){
     const r=await res.json();
     if(r&&r.ok&&r.token){
       const pf=r.perfil||{};
-      SESSION={token:r.token,user:pf.user||u,nombre:pf.nombre||r.nombre||u,rol:pf.rol||'usuario',perms:pf.perms||[],debeCambiar:!!pf.debeCambiar};
+      SESSION={token:r.token,user:pf.user||u,nombre:pf.nombre||r.nombre||u,rol:pf.rol||'usuario',perms:pf.perms||[],debeCambiar:!!pf.debeCambiar,pendiente:!!pf.pendiente};
       setSession(SESSION); authFail=false; applySession(); toast('Sesión iniciada: '+SESSION.nombre);
       postLogin();
     }else falla((r&&r.error)||'No se pudo iniciar sesión');
@@ -3929,7 +3938,7 @@ async function doRegistro(){
     const r=await res.json();
     if(r&&r.ok&&r.token){
       const pf=r.perfil||{};
-      SESSION={token:r.token,user:pf.user||user,nombre:pf.nombre||r.nombre||nombre,rol:pf.rol||'usuario',perms:pf.perms||[],debeCambiar:false};
+      SESSION={token:r.token,user:pf.user||user,nombre:pf.nombre||r.nombre||nombre,rol:pf.rol||'usuario',perms:pf.perms||[],debeCambiar:false,pendiente:pf.pendiente!==false};
       setSession(SESSION); authFail=false; applySession(); toast('Cuenta creada. Está pendiente de aprobación del Administrador.');
       postLogin();
     }else falla((r&&r.error)||'No se pudo crear la cuenta');
@@ -3947,8 +3956,8 @@ async function refrescarSesion(){
   try{
     const r=await api('whoami');
     if(r&&r.ok&&r.perfil&&SESSION){
-      const pf=r.perfil, cambio=JSON.stringify([SESSION.nombre,SESSION.rol,SESSION.perms,SESSION.debeCambiar])!==JSON.stringify([pf.nombre,pf.rol,pf.perms,!!pf.debeCambiar]);
-      Object.assign(SESSION,{nombre:pf.nombre,rol:pf.rol,perms:pf.perms,debeCambiar:!!pf.debeCambiar});
+      const pf=r.perfil, cambio=JSON.stringify([SESSION.nombre,SESSION.rol,SESSION.perms,SESSION.debeCambiar,!!SESSION.pendiente])!==JSON.stringify([pf.nombre,pf.rol,pf.perms,!!pf.debeCambiar,!!pf.pendiente]);
+      Object.assign(SESSION,{nombre:pf.nombre,rol:pf.rol,perms:pf.perms,debeCambiar:!!pf.debeCambiar,pendiente:!!pf.pendiente});
       setSession(SESSION);
       if(cambio) applySession();                 // el Administrador cambió sus permisos: se reflejan al instante
       if(r.pendientes!==undefined) usrBadge(r.pendientes,true);
@@ -3986,7 +3995,7 @@ async function guardarClave(){
 }
 
 /* ---- Administración de usuarios (solo cuentas con permiso "usuarios") ---- */
-let USR={lista:[],permisos:[],perfiles:{},max:100,total:0,abierto:'',pendientes:0,registroAbierto:true}, avisoPend=false;
+let USR={lista:[],permisos:[],perfiles:{},max:100,total:0,abierto:'',pendientes:0,registroAbierto:true,registroVeInicio:true}, avisoPend=false;
 function usrBadge(n,avisar){
   USR.pendientes=n; const b=$('#usersBtn'); if(b) b.textContent='Administrar usuarios'+(n?' ('+n+' por aprobar)':'');
   if(avisar&&n&&!avisoPend){ avisoPend=true; toast('Tienes '+n+(n===1?' cuenta nueva':' cuentas nuevas')+' por aprobar (menú ☰ → Administrar usuarios).'); }
@@ -4000,14 +4009,14 @@ async function loadUsuarios(silencioso){
   if(!silencioso) $('#usrList').innerHTML=skeletonRows(3);
   try{
     const r=await api('usuariosListar');
-    if(r&&r.ok){ USR.lista=r.usuarios; USR.permisos=r.permisos; USR.perfiles=r.perfiles; USR.max=r.max; USR.total=r.total; USR.registroAbierto=r.registroAbierto!==false; usrBadge(r.pendientes||0,false); renderUsuarios(); }
+    if(r&&r.ok){ USR.lista=r.usuarios; USR.permisos=r.permisos; USR.perfiles=r.perfiles; USR.max=r.max; USR.total=r.total; USR.registroAbierto=r.registroAbierto!==false; USR.registroVeInicio=r.registroVeInicio!==false; usrBadge(r.pendientes||0,false); renderUsuarios(); }
     else $('#usrList').innerHTML='<div class="count">'+esc((r&&r.error)||'No se pudo cargar la lista de usuarios')+'</div>';
   }catch(e){ $('#usrList').innerHTML='<div class="count">No se pudo cargar (sin conexión o error de red).</div>'; }
 }
 function renderUsuarios(){
   const q=norm_($('#usrSearch').value||'');
   const c=$('#usrCount'); c.textContent=USR.total+' de '+USR.max+' usuarios'+(USR.pendientes?' · '+USR.pendientes+' por aprobar':'');
-  $('#usrRegAbierto').checked=USR.registroAbierto; c.style.color=USR.total>=USR.max?'var(--bad)':USR.total>=USR.max*0.9?'var(--adv)':'';
+  $('#usrRegAbierto').checked=USR.registroAbierto; $('#usrRegInicio').checked=USR.registroVeInicio; c.style.color=USR.total>=USR.max?'var(--bad)':USR.total>=USR.max*0.9?'var(--adv)':'';
   $('#usrNew').disabled=USR.total>=USR.max;
   if(!$('#usrNewPerms').children.length) $('#usrNewPerms').innerHTML=usrPermChecks(USR.perfiles.inspector||[]);
   const lista=USR.lista.filter(u=>!q||norm_(u.nombre+' '+u.u).indexOf(q)>=0).sort((a,b)=>(b.protegido?2:b.pendiente?1:0)-(a.protegido?2:a.pendiente?1:0));   // administrador, luego las solicitudes pendientes
@@ -4043,6 +4052,11 @@ async function usrLlamar(accion,datos,okMsg){
 }
 function initUsuarios(){
   $('#usrSearch').oninput=renderUsuarios;
+  $('#usrRegInicio').onchange=async e=>{
+    const v=e.target.checked;
+    try{ const r=await api('registroAjustar',{veInicio:v}); if(r&&r.ok){ USR.registroVeInicio=r.veInicio; toast(r.veInicio?'Las cuentas nuevas verán Inicio mientras esperan aprobación':'Las cuentas nuevas no verán nada hasta que las apruebes'); } else { e.target.checked=!v; toast((r&&r.error)||'No se pudo cambiar',true); } }
+    catch(err){ e.target.checked=!v; toast('No se pudo conectar con el servidor',true); }
+  };
   $('#usrRegAbierto').onchange=async e=>{
     const ab=e.target.checked;
     try{ const r=await api('registroAjustar',{abierto:ab}); if(r&&r.ok){ USR.registroAbierto=r.abierto; toast(r.abierto?'Registro abierto: las personas pueden pedir su cuenta':'Registro cerrado: solo tú puedes crear cuentas'); } else { e.target.checked=!ab; toast((r&&r.error)||'No se pudo cambiar',true); } }
@@ -4092,7 +4106,8 @@ function initUsuarios(){
     if(act==='save'){
       const datos={user:u,nombre:ed.querySelector('[data-f="nombre"]').value.trim()};
       const act2=ed.querySelector('[data-f="activo"]'), adm=ed.querySelector('[data-f="admin"]'), grid=ed.querySelector('[data-grid]');
-      if(act2) datos.activo=act2.checked; if(adm) datos.rol=adm.checked?'admin':'usuario'; if(grid) datos.perms=usrLeerPerms(grid);
+      if(act2) datos.activo=act2.checked; if(adm) datos.rol=adm.checked?'admin':'usuario';
+      if(grid){ const nuevos=usrLeerPerms(grid), ant=(USR.lista.find(x=>x.u===u)||{}); if(!ant.pendiente||JSON.stringify(nuevos.slice().sort())!==JSON.stringify((ant.perms||[]).slice().sort())) datos.perms=nuevos; }   // cambiar solo el nombre de una cuenta pendiente no la aprueba
       if(esYo&&act2&&!act2.checked){ toast('No puedes desactivar tu propia cuenta',true); return; }
       const r=await usrLlamar('usuarioEditar',datos,'Cambios guardados'); if(r&&esYo) refrescarSesion();
     }else if(act==='pass'){
@@ -4118,10 +4133,12 @@ function initLogin(){
   $('#regOpen').onclick=()=>vistaLogin('reg'); $('#regBack').onclick=()=>vistaLogin('login'); $('#regBtn').onclick=doRegistro;
   $('#regEye').onclick=()=>{ const i=$('#regPass'); i.type=i.type==='password'?'text':'password'; };
   ['#regNombre','#regUser','#regPass','#regPass2'].forEach(s=>$(s).addEventListener('keydown',e=>{ if(e.key==='Enter') doRegistro(); }));
-  $('#noPermRevisar').onclick=async()=>{
-    const b=$('#noPermRevisar'); b.disabled=true; await refrescarSesion(); b.disabled=false;
+  const revisar=async b=>{
+    b.disabled=true; await refrescarSesion(); b.disabled=false;
     if(!primeraPantalla()) toast('Todavía no te han asignado permisos. Avísale al Administrador.',true);
+    else if(SESSION&&SESSION.pendiente) toast('Tu cuenta sigue pendiente de aprobación. Por ahora solo ves Inicio.');
   };
+  $('#noPermRevisar').onclick=()=>revisar($('#noPermRevisar')); $('#pendRevisar').onclick=()=>revisar($('#pendRevisar'));
   $('#logoutBtn').onclick=()=>{ window.closeMenu&&window.closeMenu(); const n=Q.length;
     if(confirm('¿Cerrar sesión?'+(n?'\n\nTienes '+n+' registro(s) sin sincronizar; se enviarán cuando vuelvas a ingresar.':''))) cerrarSesion(); };
   $('#accountBtn').onclick=()=>{ window.closeMenu&&window.closeMenu(); abrirClave(false); };
