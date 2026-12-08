@@ -1,7 +1,7 @@
 {
-  "version": "2026.12.05-1",
-  "fecha": "05-12-2026",
+  "version": "2026.12.07-1",
+  "fecha": "07-12-2026",
   "cambios": [
-    "Cuentas nuevas: mientras esperan la aprobación del Administrador, ahora pueden ver únicamente la sección Inicio (con un aviso de cuenta pendiente). El Administrador les va dando permiso para las demás secciones desde ☰ → Administrar usuarios."
+    "Corrección: el aviso «Tu cuenta está pendiente de aprobación» ya no aparece en cuentas que tienen permisos; solo se muestra a las cuentas nuevas que únicamente pueden ver Inicio."
   ]
 }
