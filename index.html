@@ -2289,7 +2289,7 @@ function initAna(){
 }
 
 /* ===== Aviso de nueva versión (compara con version.json y muestra los cambios) ===== */
-const APP_VERSION='2026.12.05-1';
+const APP_VERSION='2026.12.07-1';
 const VER_SEEN='qaqc_ver_visto';
 let verModo='', verUltimaRev=0, verPosponer=0;
 function verAbrir(v,modo){
@@ -3862,7 +3862,7 @@ function applySession(){
     overlay.hidden=true; box.textContent=SESSION.nombre; const f=box.closest('.field'); if(f) f.classList.remove('invalid');
     who.hidden=false; whoTxt.textContent=(SESSION.rol==='admin'?'Administrador: ':'Usuario: ')+SESSION.nombre; logout.hidden=false;
     $('#accountBtn').hidden=false;
-    $('#pendBanner').hidden=!SESSION.pendiente;
+    $('#pendBanner').hidden=!(SESSION.pendiente&&SESSION.rol!=='admin'&&!(SESSION.perms||[]).some(p=>p!=='inicio'));   // pendiente = solo tiene Inicio
     $('#noPermCard h2').textContent=SESSION.pendiente?'Tu cuenta está pendiente de aprobación':'Tu cuenta no tiene permisos asignados';
     if($('#rc_inspectorBox')) $('#rc_inspectorBox').textContent=SESSION.nombre;
     aplicarPermisos();
