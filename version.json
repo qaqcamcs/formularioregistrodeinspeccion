@@ -1,7 +1,7 @@
 {
-  "version": "2026.12.07-1",
-  "fecha": "07-12-2026",
+  "version": "2026.12.09-1",
+  "fecha": "09-12-2026",
   "cambios": [
-    "Corrección: el aviso «Tu cuenta está pendiente de aprobación» ya no aparece en cuentas que tienen permisos; solo se muestra a las cuentas nuevas que únicamente pueden ver Inicio."
+    "Corrección: el aviso «Tu cuenta está pendiente de aprobación» ahora se oculta de verdad en las cuentas aprobadas y en las administradoras; solo lo ven las cuentas nuevas que únicamente pueden ver Inicio."
   ]
 }
