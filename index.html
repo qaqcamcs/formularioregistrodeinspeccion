@@ -404,6 +404,8 @@ input[type="date"],input[type="time"]{color-scheme:dark}
 .loginOverlay{background:#071530;overflow-y:auto}
 .loginPage{width:100%;max-width:400px;display:flex;flex-direction:column;align-items:center;gap:18px;margin:auto}
 .loginLogo{max-width:230px;width:70%;height:auto}
+/* "hidden" debe ocultar de verdad aunque la clase defina display (flex): avisos, contenedores de «Ver más» y botones del menú */
+.pendBanner[hidden],.add[hidden],.menuItem[hidden],.net[hidden]{display:none!important}
 .pendBanner{margin:0 0 14px;padding:12px 14px;border-radius:12px;border:1px solid var(--pri);background:rgba(255,106,26,.12);display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;line-height:1.4}
 .pendBanner b{color:#ffb27a}
 .loginSwitch{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);text-align:center;font-size:.9rem;color:var(--mut)}
@@ -2289,7 +2291,7 @@ function initAna(){
 }
 
 /* ===== Aviso de nueva versión (compara con version.json y muestra los cambios) ===== */
-const APP_VERSION='2026.12.07-1';
+const APP_VERSION='2026.12.09-1';
 const VER_SEEN='qaqc_ver_visto';
 let verModo='', verUltimaRev=0, verPosponer=0;
 function verAbrir(v,modo){
